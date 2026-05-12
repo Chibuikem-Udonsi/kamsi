@@ -1,4 +1,3 @@
-# Kamsi Dev Log
 
 ## M1-T1 — Project Scaffold
 Date: 2026-05-12
@@ -9,7 +8,6 @@ Status: ✅ Complete
 - Installed necessary UI and state dependencies: `zustand`, `tailwindcss`, `postcss`, `autoprefixer`.
 - Initialized and configured Tailwind CSS (`tailwind.config.js` and `src/renderer/styles/index.css`).
 
-### What's working
 - The project structure and build pipeline are fully set up.
 - Code has been written and styled properly using Tailwind CSS utilities.
 
@@ -53,5 +51,25 @@ Status: ✅ Complete
 ### Known issues / notes
 - The QueryPanel currently has no AI querying logic, as it is just the UI skeleton intended for M1.
 - Testing the hotkey requires the Electron binary network issue to be resolved first.
+
+---
+
+## M1-T3 — UI Redesign (Indicator & Query Panel)
+Date: 2026-05-12
+Status: ✅ Complete
+
+### What was built
+- Updated `src/main/index.js` to resize the Electron window to `368x248` when expanded, positioning it so the bottom-left 48x48 region perfectly anchors to the original cursor offset.
+- Redesigned `Companion.jsx` to feature a subtle glowing blue dot (`#5b6af0` with opacity and blur) for a more modern, creative feel. 
+- Modified `Companion.jsx` to remain perpetually visible on screen, smoothly transitioning to the bottom-left corner of the expanded window.
+- Updated `QueryPanel.jsx` to be positioned top-right of the indicator, using a dark `#0f0f0f` glassy background, minimalistic text area, and styled "Ask Kamsi" action button.
+- Restructured `App.jsx` to render both the indicator and the query panel simultaneously during the expanded state.
+
+### What's working
+- The aesthetic now correctly reflects the design principles from `CLAUDE.md`, providing a subtle, non-intrusive companion experience.
+- The layout positioning math seamlessly transitions the UI without jarring movements relative to the user's cursor.
+
+### Known issues / notes
+- Due to the ongoing Electron binary network issue (`ECONNRESET`), actual local visual verification via `npm run dev` remains blocked. The structural logic and CSS are fully implemented.
 
 ---

@@ -15,8 +15,12 @@ export default function App() {
   }, [toggleExpanded])
 
   return (
-    <div className="w-full h-full bg-transparent text-[#e8e8e8]">
-      {expanded ? <QueryPanel /> : <Companion />}
+    <div className="relative w-full h-full bg-transparent text-[#e8e8e8] overflow-hidden">
+      {/* The companion indicator is always visible */}
+      <Companion expanded={expanded} />
+      
+      {/* The query panel appears alongside it when expanded */}
+      {expanded && <QueryPanel />}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { join } from 'path'
 
 let companionWindow
 let cursorInterval
+let isExpanded = false
 
 function createCompanionWindow() {
   companionWindow = new BrowserWindow({
@@ -32,7 +33,15 @@ function createCompanionWindow() {
   cursorInterval = setInterval(() => {
     if (companionWindow && !companionWindow.isDestroyed()) {
       const { x, y } = screen.getCursorScreenPoint()
-      companionWindow.setPosition(x + 16, y + 8)
+      if (isExpanded) {
+        // Window is 368x248
+        // Indicator is at bottom-left (48x48 area)
+        // To keep indicator exactly where it was (x+16, y+8 at its top-left bound):
+        // The top-left of the window must be higher by (248 - 48) = 200px
+        companionWindow.setPosition(x + 16, y - 192)
+      } else {
+        companionWindow.setPosition(x + 16, y + 8)
+      }
     }
   }, 100)
 }
@@ -49,9 +58,10 @@ app.whenReady().then(() => {
 })
 
 // Listen for renderer telling main to resize + toggle mouse events
-ipcMain.on('set-expanded', (_, isExpanded) => {
+ipcMain.on('set-expanded', (_, expandedState) => {
+  isExpanded = expandedState
   if (isExpanded) {
-    companionWindow.setSize(320, 200)
+    companionWindow.setSize(368, 248)
     companionWindow.setFocusable(true)
     companionWindow.focus()
     companionWindow.setIgnoreMouseEvents(false)
