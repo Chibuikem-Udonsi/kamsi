@@ -15,72 +15,174 @@ export default function QueryPanel() {
   }
 
   return (
-    <div
-      className="absolute top-0 right-0 flex flex-col p-5 rounded-[16px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] bg-white animate-in fade-in zoom-in-95 duration-150 pointer-events-auto"
-      style={{
-        width: '300px',
-        border: '0.5px solid #e5e5e5',
-      }}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#5b6af0]" />
-          <span className="text-[13px] font-medium text-gray-800">
-            Kamsi
-          </span>
+    <div style={{
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      width: '300px',
+      background: '#ffffff',
+      borderRadius: '16px',
+      border: '0.5px solid #e5e5e5',
+      boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden',
+      animation: 'morphIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+      transformOrigin: 'top right',
+    }}>
+      <style>{`
+        @keyframes morphIn {
+          from { opacity: 0; transform: scale(0.1); border-radius: 50%; }
+          to   { opacity: 1; transform: scale(1);   border-radius: 16px; }
+        }
+        .kamsi-input::placeholder { color: #aaaaaa; }
+        .kamsi-input:focus { outline: none; }
+        .kamsi-chip:hover { background: #eeeffd !important; color: #5b6af0 !important; }
+        .kamsi-close:hover { background: #f0f0f0 !important; }
+        .kamsi-send:hover { background: #4a59e0 !important; }
+      `}</style>
+
+      {/* Header — draggable */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '12px 14px 10px',
+        borderBottom: '0.5px solid #f0f0f0',
+        WebkitAppRegion: 'drag',
+        cursor: 'grab',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{
+            width: '10px',
+            height: '10px',
+            borderRadius: '50%',
+            background: '#5b6af0',
+          }} />
+          <span style={{
+            fontSize: '13px',
+            fontWeight: '500',
+            color: '#1a1a1a',
+            fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+          }}>Kamsi</span>
         </div>
-        <button 
+        <button
+          className="kamsi-close"
           onClick={handleClose}
-          className="w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-white transition-colors bg-[#2a2a2a] hover:bg-[#1a1a1a]"
+          style={{
+            width: '22px',
+            height: '22px',
+            borderRadius: '50%',
+            background: '#f5f5f5',
+            border: 'none',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'background 0.15s',
+            WebkitAppRegion: 'no-drag',
+          }}
         >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
       </div>
 
-      {/* Body: placeholder text */}
-      <div className="text-[13px] font-medium text-gray-500 mb-2">
-        What do you need?
-      </div>
+      {/* Body */}
+      <div style={{ padding: '12px 14px', WebkitAppRegion: 'no-drag' }}>
+        <p style={{
+          fontSize: '11px',
+          color: '#aaaaaa',
+          marginBottom: '8px',
+          fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        }}>What do you need?</p>
 
-      {/* Input row */}
-      <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#2a2a2a] border border-[#3a3a3a] transition-all">
-        <button className="pl-2 pr-1 text-gray-400 hover:text-white transition-colors">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-        </button>
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder="Find me a whip pan transi..."
-          className="flex-1 bg-transparent outline-none text-[13px] text-white placeholder-gray-400 min-w-0"
-        />
-        <button className="w-7 h-7 rounded-lg bg-[#5b6af0] text-white hover:bg-[#4a59e0] transition-colors flex items-center justify-center shadow-sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-        </button>
-      </div>
-
-      {/* Quick chips */}
-      <div className="flex flex-wrap gap-2 mt-4">
-        {['color grade', 'transitions', 'sound design', 'motion'].map(chip => (
-          <button 
-            key={chip}
-            className="px-3 py-1.5 text-[11px] font-medium rounded-full bg-[#2a2a2a] text-gray-200 hover:bg-[#3a3a3a] transition-colors"
-          >
-            {chip}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          padding: '6px 8px',
+          background: '#f7f7f7',
+          borderRadius: '10px',
+          border: '0.5px solid #e8e8e8',
+        }}>
+          <button style={{
+            background: 'none', border: 'none', cursor: 'pointer',
+            padding: '0 2px', display: 'flex', alignItems: 'center',
+            WebkitAppRegion: 'no-drag',
+          }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
           </button>
-        ))}
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder="Find me a whip pan transition..."
+            className="kamsi-input"
+            style={{
+              flex: 1, background: 'transparent', border: 'none',
+              fontSize: '13px', color: '#1a1a1a',
+              fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              minWidth: 0,
+              WebkitAppRegion: 'no-drag',
+            }}
+          />
+          <button
+            className="kamsi-send"
+            style={{
+              width: '26px', height: '26px', borderRadius: '8px',
+              background: '#5b6af0', border: 'none', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'background 0.15s', flexShrink: 0,
+              WebkitAppRegion: 'no-drag',
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5" />
+              <polyline points="5 12 12 5 19 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
+          {['color grade', 'transitions', 'sound design', 'motion'].map(chip => (
+            <button key={chip} className="kamsi-chip" style={{
+              padding: '4px 10px', fontSize: '11px', fontWeight: '500',
+              borderRadius: '20px', background: '#f0f0f0', color: '#666666',
+              border: '0.5px solid #e8e8e8', cursor: 'pointer',
+              transition: 'all 0.15s',
+              fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              WebkitAppRegion: 'no-drag',
+            }}>{chip}</button>
+          ))}
+        </div>
       </div>
 
       {/* Footer */}
-      <div className="mt-5 pt-3 border-t border-gray-100 flex items-center gap-2">
-        <div className="flex items-center gap-1">
-          <kbd className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-500 border border-gray-200">Ctrl</kbd>
-          <span className="text-gray-400 text-[10px]">+</span>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-500 border border-gray-200">Shift</kbd>
-          <span className="text-gray-400 text-[10px]">+</span>
-          <kbd className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-gray-100 text-gray-500 border border-gray-200">K</kbd>
-        </div>
-        <span className="text-[11px] text-gray-400 font-medium">to dismiss</span>
+      <div style={{
+        padding: '8px 14px', borderTop: '0.5px solid #f0f0f0',
+        display: 'flex', alignItems: 'center', gap: '4px',
+        WebkitAppRegion: 'no-drag',
+      }}>
+        {['Ctrl', 'Shift', 'K'].map((key, i) => (
+          <span key={key} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <kbd style={{
+              padding: '2px 5px', fontSize: '10px', fontWeight: '500',
+              borderRadius: '4px', background: '#f5f5f5', color: '#888888',
+              border: '0.5px solid #e0e0e0', fontFamily: 'monospace',
+            }}>{key}</kbd>
+            {i < 2 && <span style={{ fontSize: '10px', color: '#cccccc' }}>+</span>}
+          </span>
+        ))}
+        <span style={{
+          fontSize: '11px', color: '#aaaaaa', marginLeft: '4px',
+          fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        }}>to dismiss</span>
       </div>
     </div>
   )

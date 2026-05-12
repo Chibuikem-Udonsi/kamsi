@@ -4,6 +4,16 @@ import { join } from 'path'
 let companionWindow
 let cursorInterval
 let isExpanded = false
+let lastPanelPosition = null // ADD THIS
+
+function startCursorFollow() {
+  cursorInterval = setInterval(() => {
+    if (companionWindow && !companionWindow.isDestroyed() && !isExpanded) {
+      const { x, y } = screen.getCursorScreenPoint()
+      companionWindow.setPosition(x + 16, y + 8)
+    }
+  }, 100)
+}
 
 function createCompanionWindow() {
   companionWindow = new BrowserWindow({
@@ -22,34 +32,18 @@ function createCompanionWindow() {
     },
   })
 
-  // Load the renderer
-  if (process.env.VITE_DEV_SERVER_URL) {
-    companionWindow.loadURL(process.env.VITE_DEV_SERVER_URL)
+  if (process.env['ELECTRON_RENDERER_URL']) {
+    companionWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     companionWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 
-  // Follow the cursor
-  cursorInterval = setInterval(() => {
-    if (companionWindow && !companionWindow.isDestroyed()) {
-      const { x, y } = screen.getCursorScreenPoint()
-      if (isExpanded) {
-        // Window is 348x280
-        // Indicator is at bottom-left (48x48 area)
-        // To keep indicator exactly where it was (x+16, y+8 at its top-left bound):
-        // The top-left of the window must be higher by (280 - 48) = 232px
-        companionWindow.setPosition(x + 16, y - 224)
-      } else {
-        companionWindow.setPosition(x + 16, y + 8)
-      }
-    }
-  }, 100)
+  startCursorFollow()
 }
 
 app.whenReady().then(() => {
   createCompanionWindow()
-  
-  // Register after app is ready, inside whenReady()
+
   globalShortcut.register('CommandOrControl+Shift+K', () => {
     if (companionWindow && !companionWindow.isDestroyed()) {
       companionWindow.webContents.send('toggle-expanded')
@@ -57,16 +51,32 @@ app.whenReady().then(() => {
   })
 })
 
-// Listen for renderer telling main to resize + toggle mouse events
 ipcMain.on('set-expanded', (_, expandedState) => {
   isExpanded = expandedState
+
   if (isExpanded) {
-    companionWindow.setSize(348, 280)
+    // Use last known position, or default to top-right on first open
+    if (lastPanelPosition) {
+      companionWindow.setBounds({
+        x: lastPanelPosition.x,
+        y: lastPanelPosition.y,
+        width: 320,
+        height: 280,
+      })
+    } else {
+      const { width } = screen.getPrimaryDisplay().workAreaSize
+      companionWindow.setBounds({ x: width - 340, y: 20, width: 320, height: 280 })
+    }
     companionWindow.setFocusable(true)
     companionWindow.focus()
     companionWindow.setIgnoreMouseEvents(false)
   } else {
-    companionWindow.setSize(48, 48)
+    // Save position before collapsing
+    const [x, y] = companionWindow.getPosition()
+    lastPanelPosition = { x, y }
+
+    const { x: cx, y: cy } = screen.getCursorScreenPoint()
+    companionWindow.setBounds({ x: cx + 16, y: cy + 8, width: 48, height: 48 })
     companionWindow.setFocusable(false)
     companionWindow.setIgnoreMouseEvents(true)
   }
@@ -77,7 +87,6 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
-// Cleanup on quit
 app.on('will-quit', () => {
   globalShortcut.unregisterAll()
 })
