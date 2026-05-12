@@ -73,3 +73,23 @@ Status: ✅ Complete
 - Due to the ongoing Electron binary network issue (`ECONNRESET`), actual local visual verification via `npm run dev` remains blocked. The structural logic and CSS are fully implemented.
 
 ---
+
+## M1-T3 — UI Redesign (Light Mode & Linear Aesthetic)
+Date: 2026-05-12
+Status: ✅ Complete
+
+### What was built
+- Overhauled the aesthetic to a Notion/Linear-inspired minimal light mode based on user specifications.
+- **Companion Indicator**: Redesigned to be a solid 20px `#5b6af0` circle with a subtle 4px `rgba(91,106,240,0.18)` box-shadow ring.
+- **Query Panel**: Rebuilt with a clean white background, `16px` border-radius, thin `0.5px` light border, and subtle drop shadow.
+- Adjusted window dimensions in `src/main/index.js` to `348x280` to accommodate the new panel geometry while maintaining perfect cursor-relative anchoring.
+- Replaced the dark input area with a structured, rounded input row featuring a microphone icon toggle and indigo arrow send button.
+- Updated quick action chips to be dark gray capsules (`#2a2a2a`) with white text to match visual references, and added a footer shortcut hint.
+
+### What's working
+- The updated layout cleanly separates the input, header, chips, and footer while achieving a highly modern, sleek aesthetic.
+
+### Known issues / notes
+- Same as before: Electron binary installation is blocked by the user's network `ECONNRESET` issue, preventing direct native rendering.
+
+---

@@ -34,11 +34,11 @@ function createCompanionWindow() {
     if (companionWindow && !companionWindow.isDestroyed()) {
       const { x, y } = screen.getCursorScreenPoint()
       if (isExpanded) {
-        // Window is 368x248
+        // Window is 348x280
         // Indicator is at bottom-left (48x48 area)
         // To keep indicator exactly where it was (x+16, y+8 at its top-left bound):
-        // The top-left of the window must be higher by (248 - 48) = 200px
-        companionWindow.setPosition(x + 16, y - 192)
+        // The top-left of the window must be higher by (280 - 48) = 232px
+        companionWindow.setPosition(x + 16, y - 224)
       } else {
         companionWindow.setPosition(x + 16, y + 8)
       }
@@ -61,7 +61,7 @@ app.whenReady().then(() => {
 ipcMain.on('set-expanded', (_, expandedState) => {
   isExpanded = expandedState
   if (isExpanded) {
-    companionWindow.setSize(368, 248)
+    companionWindow.setSize(348, 280)
     companionWindow.setFocusable(true)
     companionWindow.focus()
     companionWindow.setIgnoreMouseEvents(false)
