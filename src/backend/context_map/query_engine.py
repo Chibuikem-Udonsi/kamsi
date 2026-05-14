@@ -11,7 +11,7 @@ chroma_client = chromadb.PersistentClient(path="chroma_db")
 collection = chroma_client.get_or_create_collection(name="context_map_nodes")
 
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY", "YOUR_API_KEY"))
-model = genai.GenerativeModel('gemini-2.5-flash')
+model = genai.GenerativeModel('gemini-2.0-flash')
 async def embed_node(node: dict):
     text = f"Title: {node['title']}\nDescription: {node['description']}\n"
     tags = node.get("ai_tags", {})

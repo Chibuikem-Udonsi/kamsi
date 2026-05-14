@@ -83,3 +83,34 @@ async def get_all_nodes() -> list:
             }
             nodes.append(node)
         return nodes
+async def get_untagged_nodes() -> list:
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        cursor = await db.execute(
+            "SELECT id, title, description, platform FROM nodes WHERE technique IS NULL"
+        )
+        rows = await cursor.fetchall()
+        return [dict(row) for row in rows]
+
+async def update_node_tags(node_id: str, ai_tags: dict):
+    tags_str = json.dumps(ai_tags.get("tags", []))
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute('''
+            UPDATE nodes SET
+                technique = ?,
+                vibe = ?,
+                software = ?,
+                parent_topic = ?,
+                sub_topic = ?,
+                tags = ?
+            WHERE id = ?
+        ''', (
+            ai_tags.get("technique"),
+            ai_tags.get("vibe"),
+            ai_tags.get("software"),
+            ai_tags.get("parent_topic"),
+            ai_tags.get("sub_topic"),
+            tags_str,
+            node_id
+        ))
+        await db.commit()
