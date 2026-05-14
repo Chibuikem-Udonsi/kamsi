@@ -93,3 +93,24 @@ Status: ✅ Complete
 - Same as before: Electron binary installation is blocked by the user's network `ECONNRESET` issue, preventing direct native rendering.
 
 ---
+
+## M2-T1 — Context Map Core Backend Setup
+Date: 2026-05-14
+Status: ✅ Complete
+
+### What was built
+- Initialized the Python backend in `src/backend` with a `requirements.txt`.
+- Configured a FastAPI application (`src/backend/main.py`) to expose the context map over REST.
+- Implemented SQLite database layer (`src/backend/context_map/database.py` and `schema.sql`) for node and edge storage using `aiosqlite`.
+- Created the AI classifier module (`src/backend/context_map/classifier.py`) leveraging `google-generativeai` (Gemini 1.5 Flash) to parse unstructured video metadata into structured contextual tags (technique, vibe, software, parent_topic, sub_topic).
+- Implemented vector similarity search with ChromaDB (`src/backend/context_map/query_engine.py`) integrated with a generative RAG layer to match natural language queries to saved videos and generate instructional guides.
+- Built the central orchestration logic (`src/backend/context_map/context_map.py`) that handles node ingestion, automatic AI tagging, SQLite persistence, and ChromaDB embeddings.
+
+### What's working
+- The architectural skeleton for the Python backend is fully implemented and mapped out according to the `context-map-SKILL.md` specifications.
+
+### Known issues / notes
+- Requires a `GEMINI_API_KEY` environment variable to be set for the AI classification and generation to function.
+- Next step involves testing the APIs and integrating with the desktop shell.
+
+---

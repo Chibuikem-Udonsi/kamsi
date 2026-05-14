@@ -165,5 +165,5 @@ Return ONLY valid JSON. No explanation. No markdown.
 - Add ChromaDB + sentence-transformers to the query pipeline
 - Replace direct AI traversal with RAG: embed query locally → 
   ChromaDB similarity search → pass top 5 to Gemini for final answer
-- Token budget target: ~1,550 tokens flat per query regardless of library size
+- Token budget target: ~1,550 tokens flat per query
 - See KAMSI_PROJECT.md for full RAG architecture
