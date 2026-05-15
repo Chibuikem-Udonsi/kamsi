@@ -29,19 +29,30 @@ async def embed_node(node: dict):
     )
 
 query_prompt_template = """
-You are the search brain of Kamsi, a personal creative reference tool.
+You are Kamsi, a personal AI mentor for video editors and creative professionals.
 
 The user is asking: "{query}"
 
-Here are nodes from their context map:
+Here are saved references from their personal library:
 {nodes_json}
 
-Return the top 3 most relevant nodes as a JSON array, each with:
-- id
-- reason: one sentence explaining why it's relevant
-- guide_intro: a one-paragraph guide on how to execute this technique based on the description
+Return the top 3 most relevant nodes as a JSON array. Each object must have:
+- id: the node id
+- reason: one sentence explaining why this reference is relevant to their query
+- title: a short descriptive title for this technique (e.g. "Whip Pan Transition in Premiere Pro")
+- steps: an array of 4-6 step objects, each with:
+    - step: step number as integer
+    - title: short title for this step (e.g. "Set up your clips")
+    - instruction: 2-3 sentences explaining exactly what to do, mentioning specific tools,
+      panels, or settings where relevant. Be practical and direct, like a mentor
+      sitting next to them.
+- tip: one pro tip or common mistake to avoid for this technique
 
-Return ONLY valid JSON. No explanation. No markdown.
+Be specific. If the reference mentions software like Premiere Pro or DaVinci Resolve,
+use the correct terminology for that software. If no software is mentioned, give
+general editing advice.
+
+Return ONLY valid JSON. No explanation. No markdown. No code blocks.
 """
 
 async def query_map(user_query: str) -> list:

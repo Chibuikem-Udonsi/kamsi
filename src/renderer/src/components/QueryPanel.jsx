@@ -204,8 +204,28 @@ export default function QueryPanel() {
             `}</style>
             {results.map(r => (
               <div key={r.id} style={{ background: '#f9f9f9', padding: '10px', borderRadius: '8px', border: '0.5px solid #e8e8e8' }}>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '4px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.reason}</div>
-                <div style={{ fontSize: '11px', color: '#666666', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', lineHeight: '1.4' }}>{r.guide_intro}</div>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.title}</div>
+                <div style={{ fontSize: '11px', color: '#888888', marginBottom: '8px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.reason}</div>
+                {r.steps && r.steps.map(s => (
+                  <div key={s.step} style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
+                    <div style={{
+                      minWidth: '18px', height: '18px', borderRadius: '50%',
+                      background: '#5b6af0', color: '#fff', fontSize: '10px',
+                      fontWeight: '600', display: 'flex', alignItems: 'center',
+                      justifyContent: 'center', flexShrink: 0, marginTop: '1px',
+                      fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                    }}>{s.step}</div>
+                    <div>
+                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.title}</div>
+                      <div style={{ fontSize: '11px', color: '#666666', lineHeight: '1.5', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.instruction}</div>
+                    </div>
+                  </div>
+                ))}
+                {r.tip && (
+                  <div style={{ marginTop: '8px', padding: '6px 8px', background: '#eeeffd', borderRadius: '6px', fontSize: '11px', color: '#5b6af0', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', lineHeight: '1.4' }}>
+                    💡 {r.tip}
+                  </div>
+                )}
               </div>
             ))}
           </div>

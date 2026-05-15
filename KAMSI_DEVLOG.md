@@ -1,4 +1,3 @@
-
 ## M1-T1 — Project Scaffold
 Date: 2026-05-12
 Status: ✅ Complete
@@ -8,8 +7,8 @@ Status: ✅ Complete
 - Installed necessary UI and state dependencies: `zustand`, `tailwindcss`, `postcss`, `autoprefixer`.
 - Initialized and configured Tailwind CSS (`tailwind.config.js` and `src/renderer/styles/index.css`).
 
+### What's working
 - The project structure and build pipeline are fully set up.
-- Code has been written and styled properly using Tailwind CSS utilities.
 
 ### Known issues / notes
 - Due to network blocks (`ECONNRESET`) preventing the download of the precompiled Electron binaries from GitHub/mirrors, `npm run dev` cannot be launched natively right now. Packages were installed with `--ignore-scripts`.
@@ -59,18 +58,16 @@ Date: 2026-05-12
 Status: ✅ Complete
 
 ### What was built
-- Updated `src/main/index.js` to resize the Electron window to `368x248` when expanded, positioning it so the bottom-left 48x48 region perfectly anchors to the original cursor offset.
-- Redesigned `Companion.jsx` to feature a subtle glowing blue dot (`#5b6af0` with opacity and blur) for a more modern, creative feel. 
-- Modified `Companion.jsx` to remain perpetually visible on screen, smoothly transitioning to the bottom-left corner of the expanded window.
-- Updated `QueryPanel.jsx` to be positioned top-right of the indicator, using a dark `#0f0f0f` glassy background, minimalistic text area, and styled "Ask Kamsi" action button.
-- Restructured `App.jsx` to render both the indicator and the query panel simultaneously during the expanded state.
+- Updated `src/main/index.js` to resize the Electron window to `368x248` when expanded.
+- Redesigned `Companion.jsx` to feature a subtle glowing blue dot (`#5b6af0`).
+- Updated `QueryPanel.jsx` to use a dark `#0f0f0f` glassy background.
+- Restructured `App.jsx` to render both indicator and panel simultaneously during expanded state.
 
 ### What's working
-- The aesthetic now correctly reflects the design principles from `CLAUDE.md`, providing a subtle, non-intrusive companion experience.
-- The layout positioning math seamlessly transitions the UI without jarring movements relative to the user's cursor.
+- Aesthetic reflects design principles from `CLAUDE.md`.
 
 ### Known issues / notes
-- Due to the ongoing Electron binary network issue (`ECONNRESET`), actual local visual verification via `npm run dev` remains blocked. The structural logic and CSS are fully implemented.
+- Electron binary network issue still blocking native visual verification.
 
 ---
 
@@ -79,18 +76,18 @@ Date: 2026-05-12
 Status: ✅ Complete
 
 ### What was built
-- Overhauled the aesthetic to a Notion/Linear-inspired minimal light mode based on user specifications.
-- **Companion Indicator**: Redesigned to be a solid 20px `#5b6af0` circle with a subtle 4px `rgba(91,106,240,0.18)` box-shadow ring.
-- **Query Panel**: Rebuilt with a clean white background, `16px` border-radius, thin `0.5px` light border, and subtle drop shadow.
-- Adjusted window dimensions in `src/main/index.js` to `348x280` to accommodate the new panel geometry while maintaining perfect cursor-relative anchoring.
-- Replaced the dark input area with a structured, rounded input row featuring a microphone icon toggle and indigo arrow send button.
-- Updated quick action chips to be dark gray capsules (`#2a2a2a`) with white text to match visual references, and added a footer shortcut hint.
+- Overhauled to Notion/Linear-inspired minimal light mode.
+- Companion indicator: solid 20px `#5b6af0` circle with subtle glow ring.
+- Query panel: white background, 16px border-radius, thin border, drop shadow.
+- Window dimensions adjusted to `348x280` in `src/main/index.js`.
+- Replaced dark input with rounded input row, mic icon, indigo send button.
+- Added quick action chips and footer shortcut hint.
 
 ### What's working
-- The updated layout cleanly separates the input, header, chips, and footer while achieving a highly modern, sleek aesthetic.
+- Clean modern aesthetic matching visual references.
 
 ### Known issues / notes
-- Same as before: Electron binary installation is blocked by the user's network `ECONNRESET` issue, preventing direct native rendering.
+- Electron binary installation still blocked by network `ECONNRESET`.
 
 ---
 
@@ -99,19 +96,47 @@ Date: 2026-05-14
 Status: ✅ Complete
 
 ### What was built
-- Initialized the Python backend in `src/backend` with a `requirements.txt`.
-- Configured a FastAPI application (`src/backend/main.py`) to expose the context map over REST.
-- Implemented SQLite database layer (`src/backend/context_map/database.py` and `schema.sql`) for node and edge storage using `aiosqlite`.
-- Created the AI classifier module (`src/backend/context_map/classifier.py`) leveraging `google-generativeai` (Gemini 1.5 Flash) to parse unstructured video metadata into structured contextual tags (technique, vibe, software, parent_topic, sub_topic).
-- Implemented vector similarity search with ChromaDB (`src/backend/context_map/query_engine.py`) integrated with a generative RAG layer to match natural language queries to saved videos and generate instructional guides.
-- Built the central orchestration logic (`src/backend/context_map/context_map.py`) that handles node ingestion, automatic AI tagging, SQLite persistence, and ChromaDB embeddings.
+- Initialized Python backend in `src/backend` with `requirements.txt`.
+- FastAPI application (`src/backend/main.py`) exposing context map over REST.
+- SQLite database layer via `aiosqlite` for node storage.
+- `classifier.py` — Gemini 2.5 Flash classification pipeline.
+- `query_engine.py` — ChromaDB semantic search + RAG response generation.
+- `context_map.py` — orchestration layer coordinating all components.
+- 3 endpoints: GET /nodes, POST /nodes, POST /query.
+- sentence-transformers model downloaded and working locally.
 
 ### What's working
-- The architectural skeleton for the Python backend is fully implemented and mapped out according to the `context-map-SKILL.md` specifications.
+- Full RAG pipeline confirmed working end to end.
+- POST /nodes classifies and embeds a video in one call.
+- POST /query returns natural language results with guides.
 
 ### Known issues / notes
-- Requires a `GEMINI_API_KEY` environment variable to be set for the AI classification and generation to function.
-- Next step involves testing the APIs and integrating with the desktop shell.
+- gemini-2.0-flash quota exhausted on this key — switched to gemini-2.5-flash.
+- .env must be saved UTF-8 without BOM or dotenv silently fails.
+- load_dotenv must use explicit path to src/backend/.env.
+- New Google Cloud projects take 24-48hrs for full quota activation (starts at 20 RPD).
+
+---
+
+## M2-T2 — Instagram JSON Import Parser
+Date: 2026-05-15
+Status: ✅ Complete
+
+### What was built
+- `instagram_parser.py` in `src/backend/context_map/` parsing Instagram's saved_posts.json export format.
+- Extracts URL, caption, title, username, hashtags from Instagram's nested label_values structure.
+- Builds description string from caption + hashtags + creator username for Gemini classification.
+- POST /import endpoint in main.py accepting file upload and bulk importing all nodes.
+- Background task runs lazy classification after import completes.
+- 783 real Instagram saved posts imported into SQLite and ChromaDB successfully.
+
+### What's working
+- Full import pipeline confirmed working.
+- All 783 nodes searchable via ChromaDB semantic search.
+- Lazy classification fires on demand when nodes are surfaced by queries.
+
+### Known issues / notes
+- Lazy classification uses gemini-2.5-flash — avoid rapid repeated queries to stay within RPD limit.
 
 ---
 
@@ -120,18 +145,19 @@ Date: 2026-05-15
 Status: ✅ Complete
 
 ### What was built
-- Added local state to `QueryPanel.jsx` (`query`, `loading`, `results`, `error`) using React `useState`.
-- Implemented `handleSubmit` to POST the user's query to the local Python backend at `http://127.0.0.1:8000/query`.
-- Added loading indicator (spinning animation) while waiting for the AI response.
-- Implemented error handling for backend connection failures or empty results.
-- Dynamically rendered results replacing the static suggestion chips, displaying the returned `reason` and `guide_intro` for each matched node.
-- Bound the `Enter` key to trigger the search.
+- Added `query`, `loading`, `results`, `error` state to `QueryPanel.jsx`.
+- `handleSubmit` POSTs user query to `http://127.0.0.1:8000/query`.
+- Loading spinner while waiting for response.
+- Error handling for backend offline or empty results.
+- Results rendered as cards showing `reason` and `guide_intro`.
+- Enter key bound to trigger search.
+- CORS middleware added to `main.py` to allow Electron requests.
+- CSP fixed in `src/renderer/index.html` — removed duplicate meta tag, added `connect-src http://127.0.0.1:8000`.
 
 ### What's working
-- The Electron frontend now successfully communicates with the Python backend to fetch and display context-aware query results.
-- The UI maintains the clean, white, minimal inline-styled aesthetic without relying on Tailwind CSS.
+- Electron panel successfully queries backend and displays real results from personal library.
+- Full loop confirmed: panel → FastAPI → ChromaDB → Gemini → panel.
 
 ### Known issues / notes
-- Dependent on the Python backend server actually running on port 8000.
-
----
+- Backend must be running manually on port 8000 before launching the Electron app.
+- Result formatting is raw text — tutorial-style display is M3 work.
