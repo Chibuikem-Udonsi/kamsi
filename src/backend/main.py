@@ -40,7 +40,6 @@ async def classify_untagged_nodes():
 @app.on_event("startup")
 async def startup_event():
     await init_db()
-    asyncio.create_task(classify_untagged_nodes())
 
 @app.post("/nodes")
 async def create_node(node: NodeCreate):
