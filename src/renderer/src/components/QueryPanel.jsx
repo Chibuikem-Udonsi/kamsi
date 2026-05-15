@@ -1,9 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useKamsiStore from '../store/useKamsiStore'
 
 export default function QueryPanel() {
   const inputRef = useRef(null)
   const toggleExpanded = useKamsiStore(state => state.toggleExpanded)
+  const [query, setQuery] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [results, setResults] = useState([])
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (inputRef.current) inputRef.current.focus()
@@ -12,6 +16,35 @@ export default function QueryPanel() {
   const handleClose = () => {
     toggleExpanded()
     window.kamsi.setExpanded(false)
+  }
+
+  const handleSubmit = async () => {
+    if (!query.trim()) return
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch('http://127.0.0.1:8000/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query.trim() })
+      })
+      if (!response.ok) throw new Error('Backend error')
+      const data = await response.json()
+      setResults(data.results || [])
+      if (!data.results || data.results.length === 0) {
+        setError('No results found.')
+      }
+    } catch (err) {
+      setError('Failed to connect to backend.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleSubmit()
+    }
   }
 
   return (
@@ -122,6 +155,9 @@ export default function QueryPanel() {
           <input
             ref={inputRef}
             type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
             placeholder="Find me a whip pan transition..."
             className="kamsi-input"
             style={{
@@ -133,6 +169,7 @@ export default function QueryPanel() {
             }}
           />
           <button
+            onClick={handleSubmit}
             className="kamsi-send"
             style={{
               width: '26px', height: '26px', borderRadius: '8px',
@@ -149,18 +186,43 @@ export default function QueryPanel() {
           </button>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
-          {['color grade', 'transitions', 'sound design', 'motion'].map(chip => (
-            <button key={chip} className="kamsi-chip" style={{
-              padding: '4px 10px', fontSize: '11px', fontWeight: '500',
-              borderRadius: '20px', background: '#f0f0f0', color: '#666666',
-              border: '0.5px solid #e8e8e8', cursor: 'pointer',
-              transition: 'all 0.15s',
-              fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-              WebkitAppRegion: 'no-drag',
-            }}>{chip}</button>
-          ))}
-        </div>
+        {loading ? (
+          <div style={{ padding: '20px 0', textAlign: 'center', color: '#aaaaaa', fontSize: '12px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+            <div className="kamsi-spinner" style={{ display: 'inline-block', width: '16px', height: '16px', border: '2px solid #e5e5e5', borderTopColor: '#5b6af0', borderRadius: '50%', animation: 'spin 1s linear infinite', marginBottom: '8px' }}></div>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            <div>Searching map...</div>
+          </div>
+        ) : error ? (
+          <div style={{ padding: '16px 0', textAlign: 'center', color: '#e53e3e', fontSize: '12px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>
+            {error}
+          </div>
+        ) : results.length > 0 ? (
+          <div className="kamsi-results" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '250px', overflowY: 'auto', WebkitAppRegion: 'no-drag', paddingRight: '4px' }}>
+            <style>{`
+              .kamsi-results::-webkit-scrollbar { width: 4px; }
+              .kamsi-results::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
+            `}</style>
+            {results.map(r => (
+              <div key={r.id} style={{ background: '#f9f9f9', padding: '10px', borderRadius: '8px', border: '0.5px solid #e8e8e8' }}>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '4px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.reason}</div>
+                <div style={{ fontSize: '11px', color: '#666666', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', lineHeight: '1.4' }}>{r.guide_intro}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' }}>
+            {['color grade', 'transitions', 'sound design', 'motion'].map(chip => (
+              <button key={chip} onClick={() => setQuery(chip)} className="kamsi-chip" style={{
+                padding: '4px 10px', fontSize: '11px', fontWeight: '500',
+                borderRadius: '20px', background: '#f0f0f0', color: '#666666',
+                border: '0.5px solid #e8e8e8', cursor: 'pointer',
+                transition: 'all 0.15s',
+                fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                WebkitAppRegion: 'no-drag',
+              }}>{chip}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Footer */}

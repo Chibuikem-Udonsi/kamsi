@@ -32,6 +32,7 @@ function createCompanionWindow() {
     },
   })
 
+
   if (process.env['ELECTRON_RENDERER_URL']) {
     companionWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {

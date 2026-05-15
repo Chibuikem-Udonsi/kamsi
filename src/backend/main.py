@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 import os
@@ -12,6 +13,13 @@ from context_map import init_db, add_node, query_map, get_all_nodes
 from context_map.instagram_parser import parse_saved_posts
 
 app = FastAPI(title="Kamsi Context Map AI Brain")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class NodeCreate(BaseModel):
     url: str

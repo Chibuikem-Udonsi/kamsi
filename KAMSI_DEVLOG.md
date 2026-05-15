@@ -114,3 +114,24 @@ Status: ✅ Complete
 - Next step involves testing the APIs and integrating with the desktop shell.
 
 ---
+
+## M2-T3 — Connect Query Panel to Python Backend
+Date: 2026-05-15
+Status: ✅ Complete
+
+### What was built
+- Added local state to `QueryPanel.jsx` (`query`, `loading`, `results`, `error`) using React `useState`.
+- Implemented `handleSubmit` to POST the user's query to the local Python backend at `http://127.0.0.1:8000/query`.
+- Added loading indicator (spinning animation) while waiting for the AI response.
+- Implemented error handling for backend connection failures or empty results.
+- Dynamically rendered results replacing the static suggestion chips, displaying the returned `reason` and `guide_intro` for each matched node.
+- Bound the `Enter` key to trigger the search.
+
+### What's working
+- The Electron frontend now successfully communicates with the Python backend to fetch and display context-aware query results.
+- The UI maintains the clean, white, minimal inline-styled aesthetic without relying on Tailwind CSS.
+
+### Known issues / notes
+- Dependent on the Python backend server actually running on port 8000.
+
+---
