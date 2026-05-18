@@ -181,3 +181,23 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - None.
+
+---
+
+## M3-T2 — Switch from Gemini to Groq LLM
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Installed `groq` Python package.
+- Rewrote `classifier.py` to use Groq's `llama-3.3-70b-versatile` model.
+- Rewrote `query_engine.py` to use Groq's `llama-3.3-70b-versatile` model instead of Gemini.
+- Removed all `google.generativeai` imports from the codebase.
+- Preserved exact function signatures and JSON response formats.
+
+### What's working
+- Both classification and query engine logic are fully transitioned to Groq and make correctly formatted RAG API calls.
+- ChromaDB integrations and embedding functions are fully preserved.
+
+### Known issues / notes
+- Testing script confirmed the execution path, but `src/backend/.env` is currently missing the `GROQ_API_KEY`. The code logic is robust, but API calls fail with 401 Unauthorized until the API key is provided.

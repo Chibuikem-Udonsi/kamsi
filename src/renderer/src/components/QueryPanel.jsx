@@ -226,6 +226,22 @@ export default function QueryPanel() {
                     💡 {r.tip}
                   </div>
                 )}
+                {r.url && (
+                  <a
+                    href={r.url}
+                    onClick={(e) => { e.preventDefault(); window.kamsi.openExternal(r.url) }}
+                    style={{
+                      display: 'inline-block',
+                      marginTop: '8px',
+                      fontSize: '11px',
+                      color: '#5b6af0',
+                      textDecoration: 'none',
+                      fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+                    }}
+                  >
+                    View original →
+                  </a>
+                )}
               </div>
             ))}
           </div>
