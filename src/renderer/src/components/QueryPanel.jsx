@@ -99,9 +99,15 @@ export default function QueryPanel() {
 
   useEffect(() => {
     if (inputRef.current) inputRef.current.focus()
+    if (window.kamsi?.setHeight) {
+      window.kamsi.setHeight(160)
+    }
   }, [])
 
   const handleClose = () => {
+    if (window.kamsi?.setHeight) {
+      window.kamsi.setHeight(160)
+    }
     toggleExpanded()
     window.kamsi.setExpanded(false)
   }
@@ -110,6 +116,9 @@ export default function QueryPanel() {
     if (!query.trim()) return
     setLoading(true)
     setError(null)
+    if (window.kamsi?.setHeight) {
+      window.kamsi.setHeight(200)
+    }
     try {
       const response = await fetch('http://127.0.0.1:8000/query', {
         method: 'POST',
@@ -121,9 +130,13 @@ export default function QueryPanel() {
       setResults(data.results || [])
       if (!data.results || data.results.length === 0) {
         setError('No results found.')
+        if (window.kamsi?.setHeight) window.kamsi.setHeight(160)
+      } else {
+        if (window.kamsi?.setHeight) window.kamsi.setHeight(480)
       }
     } catch (err) {
       setError('Kamsi brain is offline. Try restarting the app.')
+      if (window.kamsi?.setHeight) window.kamsi.setHeight(160)
     } finally {
       setLoading(false)
     }
@@ -289,11 +302,7 @@ export default function QueryPanel() {
             {error}
           </div>
         ) : results.length > 0 ? (
-          <div className="kamsi-results" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '250px', overflowY: 'auto', WebkitAppRegion: 'no-drag', paddingRight: '4px' }}>
-            <style>{`
-              .kamsi-results::-webkit-scrollbar { width: 4px; }
-              .kamsi-results::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
-            `}</style>
+          <div className="kamsi-results" style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', overflowX: 'visible', WebkitAppRegion: 'no-drag', paddingRight: '4px' }}>
             {results.map((r, index) => (
               <ResultCard key={r.id} r={r} index={index} />
             ))}

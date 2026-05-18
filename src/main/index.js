@@ -7,6 +7,7 @@ let cursorInterval
 let isExpanded = false
 let lastPanelPosition = null // ADD THIS
 let backendProcess = null
+let resizeInterval = null
 
 function startCursorFollow() {
   cursorInterval = setInterval(() => {
@@ -84,11 +85,11 @@ ipcMain.on('set-expanded', (_, expandedState) => {
         x: lastPanelPosition.x,
         y: lastPanelPosition.y,
         width: 320,
-        height: 280,
+        height: 160,
       })
     } else {
       const { width } = screen.getPrimaryDisplay().workAreaSize
-      companionWindow.setBounds({ x: width - 340, y: 20, width: 320, height: 280 })
+      companionWindow.setBounds({ x: width - 340, y: 20, width: 320, height: 160 })
     }
     companionWindow.setFocusable(true)
     companionWindow.focus()
@@ -103,6 +104,37 @@ ipcMain.on('set-expanded', (_, expandedState) => {
     companionWindow.setFocusable(false)
     companionWindow.setIgnoreMouseEvents(true)
   }
+})
+
+ipcMain.on('set-height', (_, targetHeight) => {
+  if (!companionWindow || companionWindow.isDestroyed()) return
+
+  if (resizeInterval) clearInterval(resizeInterval)
+
+  resizeInterval = setInterval(() => {
+    if (!companionWindow || companionWindow.isDestroyed() || !isExpanded) {
+      clearInterval(resizeInterval)
+      return
+    }
+
+    const bounds = companionWindow.getBounds()
+    const currentHeight = bounds.height
+
+    if (currentHeight === targetHeight) {
+      clearInterval(resizeInterval)
+      return
+    }
+
+    const diff = targetHeight - currentHeight
+    const step = diff > 0 ? Math.max(1, Math.ceil(diff * 0.15)) : Math.min(-1, Math.floor(diff * 0.15))
+
+    if (Math.abs(diff) <= Math.abs(step)) {
+      companionWindow.setBounds({ ...bounds, height: targetHeight })
+      clearInterval(resizeInterval)
+    } else {
+      companionWindow.setBounds({ ...bounds, height: currentHeight + step })
+    }
+  }, 8)
 })
 
 ipcMain.on('open-external', (_, url) => {

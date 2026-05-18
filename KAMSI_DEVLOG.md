@@ -256,3 +256,22 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - None.
+
+---
+
+## M3-T6 — Panel breathes open when results arrive
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Added `ipcMain.on('set-height', ...)` in `src/main/index.js` featuring a `setInterval` stepping algorithm that increments the companion window's height dynamically every 8ms. This eliminates immediate window snapping in favor of a smooth easing transition.
+- Changed default expansion bounds inside the `set-expanded` IPC event to launch the app at a compact vertical height of `160px`.
+- Bridged the `setHeight` API method in `src/preload/index.js` to dispatch values directly into the renderer.
+- Integrated `setHeight` in `QueryPanel.jsx`, enforcing dynamic breathing states: starting compact (`160px`), smoothly easing mid-search (`200px`) to provide comfortably paced visual feedback with the spinner, and maximizing completely when presenting full arrays (`480px`).
+- Purged hardcoded constraints (`maxHeight: 250px` & `overflowY: scroll`) allowing the underlying DOM element to naturally fit its children.
+
+### What's working
+- Upon interacting with Kamsi, the entire floating window acts responsively to dynamic state changes and "breathes" open upon completion of the context fetch.
+
+### Known issues / notes
+- None.
