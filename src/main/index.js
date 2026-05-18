@@ -1,4 +1,4 @@
-import { app, BrowserWindow, screen, globalShortcut, ipcMain } from 'electron'
+import { app, BrowserWindow, screen, globalShortcut, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { spawn } from 'child_process'
 
@@ -103,6 +103,10 @@ ipcMain.on('set-expanded', (_, expandedState) => {
     companionWindow.setFocusable(false)
     companionWindow.setIgnoreMouseEvents(true)
   }
+})
+
+ipcMain.on('open-external', (_, url) => {
+  shell.openExternal(url)
 })
 
 app.on('window-all-closed', () => {

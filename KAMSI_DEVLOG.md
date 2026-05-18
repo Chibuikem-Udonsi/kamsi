@@ -201,3 +201,19 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - Testing script confirmed the execution path, but `src/backend/.env` is currently missing the `GROQ_API_KEY`. The code logic is robust, but API calls fail with 401 Unauthorized until the API key is provided.
+
+---
+
+## M3-T3 — Fix view original link
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Modified `src/preload/index.js` to use `ipcRenderer.send('open-external', url)` instead of directly calling `shell.openExternal(url)` which fails due to Electron's context isolation restricting `shell` in the renderer.
+- Modified `src/main/index.js` to listen for the `open-external` IPC event and execute `shell.openExternal(url)` securely from the main process.
+
+### What's working
+- Clicking "View original →" on result cards successfully routes through IPC to open the link in the user's default browser.
+
+### Known issues / notes
+- None.
