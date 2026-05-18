@@ -217,3 +217,23 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - None.
+
+---
+
+## M3-T4 — Expandable result cards
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Abstracted the inline result mapping in `QueryPanel.jsx` into a stateful `ResultCard` component.
+- Implemented expand/collapse functionality using React `useState`, defaulting to collapsed.
+- Added smooth CSS transitions using `display: grid` with `grid-template-rows` to animate the steps expanding/collapsing.
+- Integrated a visual chevron indicator that rotates `180deg` when expanded.
+- Ensured the "View original →" link remains visible regardless of expanded state, properly stopping event propagation to avoid toggling the card when clicked.
+
+### What's working
+- Clicking a result card toggles its expanded state smoothly.
+- The external link correctly opens without expanding/collapsing the card simultaneously.
+
+### Known issues / notes
+- None.

@@ -1,6 +1,93 @@
 import { useEffect, useRef, useState } from 'react'
 import useKamsiStore from '../store/useKamsiStore'
 
+function ResultCard({ r }) {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div
+      onClick={() => setExpanded(!expanded)}
+      style={{
+        background: '#f9f9f9',
+        padding: '10px',
+        borderRadius: '8px',
+        border: '0.5px solid #e8e8e8',
+        cursor: 'pointer',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ flex: 1, paddingRight: '8px' }}>
+          <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.title}</div>
+          <div style={{ fontSize: '11px', color: '#888888', marginBottom: '8px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.reason}</div>
+        </div>
+        <div style={{
+          transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+          transition: 'transform 0.2s ease-in-out',
+          color: '#888888',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: '2px'
+        }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateRows: expanded ? '1fr' : '0fr',
+        transition: 'grid-template-rows 0.2s ease-in-out',
+      }}>
+        <div style={{ overflow: 'hidden' }}>
+          {r.steps && r.steps.map(s => (
+            <div key={s.step} style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
+              <div style={{
+                minWidth: '18px', height: '18px', borderRadius: '50%',
+                background: '#5b6af0', color: '#fff', fontSize: '10px',
+                fontWeight: '600', display: 'flex', alignItems: 'center',
+                justifyContent: 'center', flexShrink: 0, marginTop: '1px',
+                fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              }}>{s.step}</div>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.title}</div>
+                <div style={{ fontSize: '11px', color: '#666666', lineHeight: '1.5', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.instruction}</div>
+              </div>
+            </div>
+          ))}
+          {r.tip && (
+            <div style={{ marginTop: '8px', padding: '6px 8px', background: '#eeeffd', borderRadius: '6px', fontSize: '11px', color: '#5b6af0', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', lineHeight: '1.4', marginBottom: '8px' }}>
+              💡 {r.tip}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div>
+        {r.url && (
+          <a
+            href={r.url}
+            onClick={(e) => { e.stopPropagation(); e.preventDefault(); window.kamsi.openExternal(r.url) }}
+            style={{
+              display: 'inline-block',
+              fontSize: '11px',
+              color: '#5b6af0',
+              textDecoration: 'none',
+              fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+              marginTop: expanded && r.steps?.length ? '4px' : '0px'
+            }}
+          >
+            View original →
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function QueryPanel() {
   const inputRef = useRef(null)
   const toggleExpanded = useKamsiStore(state => state.toggleExpanded)
@@ -203,46 +290,7 @@ export default function QueryPanel() {
               .kamsi-results::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
             `}</style>
             {results.map(r => (
-              <div key={r.id} style={{ background: '#f9f9f9', padding: '10px', borderRadius: '8px', border: '0.5px solid #e8e8e8' }}>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.title}</div>
-                <div style={{ fontSize: '11px', color: '#888888', marginBottom: '8px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{r.reason}</div>
-                {r.steps && r.steps.map(s => (
-                  <div key={s.step} style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
-                    <div style={{
-                      minWidth: '18px', height: '18px', borderRadius: '50%',
-                      background: '#5b6af0', color: '#fff', fontSize: '10px',
-                      fontWeight: '600', display: 'flex', alignItems: 'center',
-                      justifyContent: 'center', flexShrink: 0, marginTop: '1px',
-                      fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-                    }}>{s.step}</div>
-                    <div>
-                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#1a1a1a', marginBottom: '2px', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.title}</div>
-                      <div style={{ fontSize: '11px', color: '#666666', lineHeight: '1.5', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif' }}>{s.instruction}</div>
-                    </div>
-                  </div>
-                ))}
-                {r.tip && (
-                  <div style={{ marginTop: '8px', padding: '6px 8px', background: '#eeeffd', borderRadius: '6px', fontSize: '11px', color: '#5b6af0', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif', lineHeight: '1.4' }}>
-                    💡 {r.tip}
-                  </div>
-                )}
-                {r.url && (
-                  <a
-                    href={r.url}
-                    onClick={(e) => { e.preventDefault(); window.kamsi.openExternal(r.url) }}
-                    style={{
-                      display: 'inline-block',
-                      marginTop: '8px',
-                      fontSize: '11px',
-                      color: '#5b6af0',
-                      textDecoration: 'none',
-                      fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-                    }}
-                  >
-                    View original →
-                  </a>
-                )}
-              </div>
+              <ResultCard key={r.id} r={r} />
             ))}
           </div>
         ) : (
