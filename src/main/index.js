@@ -85,11 +85,11 @@ ipcMain.on('set-expanded', (_, expandedState) => {
         x: lastPanelPosition.x,
         y: lastPanelPosition.y,
         width: 320,
-        height: 160,
+        height: 220,
       })
     } else {
       const { width } = screen.getPrimaryDisplay().workAreaSize
-      companionWindow.setBounds({ x: width - 340, y: 20, width: 320, height: 160 })
+      companionWindow.setBounds({ x: width - 340, y: 20, width: 320, height: 220 })
     }
     companionWindow.setFocusable(true)
     companionWindow.focus()

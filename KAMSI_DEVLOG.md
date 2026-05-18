@@ -275,3 +275,22 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - None.
+
+---
+
+## M3-T7 — Software-aware steps + token optimization
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Updated `query_prompt_template` in `src/backend/context_map/query_engine.py` to instruct Groq to use software-specific terminology (e.g., Premiere Pro Lumetri Color panel vs DaVinci Resolve) and to provide actionable, concise 2-sentence steps.
+- Configured the prompt to ensure tips are actionable shortcuts/gotchas, not generic advice.
+- Implemented node data trimming in `query_map` to strip out unnecessary fields (`saved_at`, `platform`, `related_nodes`, etc.) before passing them to the prompt template. This significantly optimizes token usage per query by restricting the nodes to strictly `id`, `title`, `description`, `url`, and `ai_tags`.
+
+### What's working
+- Groq is accurately receiving token-optimized context limits.
+- Step-by-step guidance feels precise and explicitly tailors to the software mapped from the user's saved references.
+- Response structural integrity maintained perfectly.
+
+### Known issues / notes
+- None.

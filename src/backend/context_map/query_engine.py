@@ -30,30 +30,25 @@ async def embed_node(node: dict):
 system_prompt = "You are Kamsi, a personal AI mentor for video editors and creative professionals."
 
 query_prompt_template = """
+You must return ONLY a valid JSON array. No markdown. No backticks. No explanation. Just the raw JSON array starting with [ and ending with ].
+
 The user is asking: "{query}"
 
 Here are saved references from their personal library:
 {nodes_json}
 
-Return the top 3 most relevant nodes as a JSON array. Each object must have:
+Return the top 5 most relevant nodes as a JSON array. Each object must have:
 - id: the node id
-- reason: one sentence explaining why this reference is relevant to their query
+- reason: 3 words max describing why this matches (e.g. "color grading basics")
 - title: a short descriptive title for this technique (e.g. "Whip Pan Transition in Premiere Pro")
 - url: the original URL of the saved video
 - steps: an array of 4-6 step objects, each with:
     - step: step number as integer
-    - title: short title for this step (e.g. "Set up your clips")
-    - instruction: 2-3 sentences explaining exactly what to do, mentioning specific tools,
-      panels, or settings where relevant. Be practical and direct, like a mentor
-      sitting next to them.
-- tip: one pro tip or common mistake to avoid for this 
+    - title: short title for this step
+    - instruction: use correct terminology for the node's software field. If Premiere Pro use Premiere-specific panel names. If DaVinci Resolve use Resolve-specific terminology. Be specific and actionable. 2 sentences max per step.
+- tip: one real gotcha or shortcut, not generic advice
 
-
-Be specific. If the reference mentions software like Premiere Pro or DaVinci Resolve,
-use the correct terminology for that software. If no software is mentioned, give
-general editing advice.
-
-Return ONLY valid JSON. No explanation. No markdown. No code blocks.
+Return ONLY the JSON array. Nothing else.
 """
 
 async def query_map(user_query: str) -> list:
@@ -93,9 +88,19 @@ async def query_map(user_query: str) -> list:
                 node['ai_tags'] = tags
                 await update_node_tags(node['id'], tags)
 
+    trimmed_nodes = []
+    for node in nodes:
+        trimmed_nodes.append({
+            "id": node.get("id"),
+            "title": node.get("title"),
+            "description": node.get("description"),
+            "url": node.get("url"),
+            "ai_tags": node.get("ai_tags")
+        })
+
     prompt = query_prompt_template.format(
         query=user_query,
-        nodes_json=json.dumps(nodes, indent=2)
+        nodes_json=json.dumps(trimmed_nodes, indent=2)
     )
 
     try:

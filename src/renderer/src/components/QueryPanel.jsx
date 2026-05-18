@@ -100,13 +100,13 @@ export default function QueryPanel() {
   useEffect(() => {
     if (inputRef.current) inputRef.current.focus()
     if (window.kamsi?.setHeight) {
-      window.kamsi.setHeight(160)
+      window.kamsi.setHeight(220)
     }
   }, [])
 
   const handleClose = () => {
     if (window.kamsi?.setHeight) {
-      window.kamsi.setHeight(160)
+      window.kamsi.setHeight(220)
     }
     toggleExpanded()
     window.kamsi.setExpanded(false)
@@ -130,13 +130,13 @@ export default function QueryPanel() {
       setResults(data.results || [])
       if (!data.results || data.results.length === 0) {
         setError('No results found.')
-        if (window.kamsi?.setHeight) window.kamsi.setHeight(160)
+        if (window.kamsi?.setHeight) window.kamsi.setHeight(220)
       } else {
         if (window.kamsi?.setHeight) window.kamsi.setHeight(480)
       }
     } catch (err) {
       setError('Kamsi brain is offline. Try restarting the app.')
-      if (window.kamsi?.setHeight) window.kamsi.setHeight(160)
+      if (window.kamsi?.setHeight) window.kamsi.setHeight(220)
     } finally {
       setLoading(false)
     }
@@ -160,7 +160,7 @@ export default function QueryPanel() {
       boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
       display: 'flex',
       flexDirection: 'column',
-      overflow: 'hidden',
+      height: '100%',
       animation: 'morphIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
       transformOrigin: 'top right',
     }}>
@@ -229,7 +229,7 @@ export default function QueryPanel() {
       </div>
 
       {/* Body */}
-      <div style={{ padding: '12px 14px', WebkitAppRegion: 'no-drag' }}>
+      <div style={{ padding: '12px 14px', WebkitAppRegion: 'no-drag', flex: 1, overflowY: 'auto' }}>
         <p style={{
           fontSize: '11px',
           color: '#aaaaaa',
