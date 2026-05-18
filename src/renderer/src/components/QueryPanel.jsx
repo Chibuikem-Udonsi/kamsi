@@ -35,7 +35,7 @@ export default function QueryPanel() {
         setError('No results found.')
       }
     } catch (err) {
-      setError('Failed to connect to backend.')
+      setError('Kamsi brain is offline. Try restarting the app.')
     } finally {
       setLoading(false)
     }

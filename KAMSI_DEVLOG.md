@@ -161,3 +161,23 @@ Status: ✅ Complete
 ### Known issues / notes
 - Backend must be running manually on port 8000 before launching the Electron app.
 - Result formatting is raw text — tutorial-style display is M3 work.
+
+---
+
+## M3-T1 — Auto-start Python Backend
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Imported `spawn` from `child_process` in `src/main/index.js`.
+- Configured the Electron main process to spawn the FastAPI backend (`py -m uvicorn main:app --port 8000`) on app launch.
+- Added a 2.5 second delay before creating the companion window to ensure the backend is ready.
+- Piped backend stdout and stderr to the Electron console.
+- Ensured the backend process is cleanly killed when Electron emits `will-quit`.
+
+### What's working
+- The Python backend automatically boots up behind the scenes when Kamsi launches.
+- Existing functionalities (cursor tracking, hotkey, IPC, query panel) remain intact.
+
+### Known issues / notes
+- None.

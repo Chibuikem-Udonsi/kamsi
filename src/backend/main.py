@@ -39,7 +39,7 @@ async def classify_untagged_nodes():
     nodes = await get_untagged_nodes()
     for node in nodes:
         try:
-            tags = await classify_node(node["title"], node["description"], node.get("platform", "instagram"))
+            tags = await classify_node(node["title"], node["description"], node["platform"])
             await update_node_tags(node["id"], tags)
             await asyncio.sleep(15)
         except Exception as e:
@@ -48,6 +48,7 @@ async def classify_untagged_nodes():
 @app.on_event("startup")
 async def startup_event():
     await init_db()
+    asyncio.create_task(classify_untagged_nodes())
 
 @app.post("/nodes")
 async def create_node(node: NodeCreate):
@@ -112,5 +113,6 @@ async def import_instagram(background_tasks: BackgroundTasks, file: UploadFile =
         os.remove(temp_path)
 
 if __name__ == "__main__":
+    # pyrefly: ignore [missing-import]
     import uvicorn
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

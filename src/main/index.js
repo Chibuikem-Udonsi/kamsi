@@ -1,10 +1,12 @@
 import { app, BrowserWindow, screen, globalShortcut, ipcMain } from 'electron'
 import { join } from 'path'
+import { spawn } from 'child_process'
 
 let companionWindow
 let cursorInterval
 let isExpanded = false
 let lastPanelPosition = null // ADD THIS
+let backendProcess = null
 
 function startCursorFollow() {
   cursorInterval = setInterval(() => {
@@ -43,13 +45,33 @@ function createCompanionWindow() {
 }
 
 app.whenReady().then(() => {
-  createCompanionWindow()
-
-  globalShortcut.register('CommandOrControl+Shift+K', () => {
-    if (companionWindow && !companionWindow.isDestroyed()) {
-      companionWindow.webContents.send('toggle-expanded')
-    }
+  const backendDir = join(app.getAppPath(), 'src', 'backend')
+  backendProcess = spawn('py', ['-m', 'uvicorn', 'main:app', '--port', '8000'], {
+    cwd: backendDir
   })
+
+  backendProcess.stdout.on('data', (data) => {
+    console.log(`[Backend]: ${data.toString()}`)
+  })
+
+  backendProcess.stderr.on('data', (data) => {
+    console.error(`[Backend Error]: ${data.toString()}`)
+  })
+
+  backendProcess.on('close', (code) => {
+    console.log(`[Backend] exited with code ${code}`)
+  })
+
+  // Add a 2-3 second delay before creating the companion window
+  setTimeout(() => {
+    createCompanionWindow()
+
+    globalShortcut.register('CommandOrControl+Shift+K', () => {
+      if (companionWindow && !companionWindow.isDestroyed()) {
+        companionWindow.webContents.send('toggle-expanded')
+      }
+    })
+  }, 2500)
 })
 
 ipcMain.on('set-expanded', (_, expandedState) => {
@@ -90,4 +112,7 @@ app.on('window-all-closed', () => {
 
 app.on('will-quit', () => {
   globalShortcut.unregisterAll()
+  if (backendProcess) {
+    backendProcess.kill()
+  }
 })
