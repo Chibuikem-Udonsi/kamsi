@@ -237,3 +237,22 @@ Status: ✅ Complete
 
 ### Known issues / notes
 - None.
+
+---
+
+## M3-T5 — Staggered result card animations
+Date: 2026-05-18
+Status: ✅ Complete
+
+### What was built
+- Defined a new CSS keyframe animation `cardAppear` that scales elements from `0.96` to `1` and transitions opacity from `0` to `1`.
+- Updated the `ResultCard` component in `QueryPanel.jsx` to accept an `index` prop.
+- Applied the `cardAppear` animation to each card with an inline dynamically computed `animationDelay` based on the item index (`index * 70ms`).
+- Set `animation-fill-mode` to `both` ensuring cards are completely transparent before their stagger interval begins and remain fully opaque post-animation.
+- Kept the animation duration at a responsive `250ms` using an `ease-out` timing function.
+
+### What's working
+- Result cards gracefully cascade into view upon completion of a query, vastly improving the UI polish without hindering the overall performance or interaction capabilities.
+
+### Known issues / notes
+- None.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import useKamsiStore from '../store/useKamsiStore'
 
-function ResultCard({ r }) {
+function ResultCard({ r, index }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -15,6 +15,7 @@ function ResultCard({ r }) {
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
+        animation: `cardAppear 0.25s ease-out ${index * 70}ms both`,
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -155,6 +156,10 @@ export default function QueryPanel() {
           from { opacity: 0; transform: scale(0.1); border-radius: 50%; }
           to   { opacity: 1; transform: scale(1);   border-radius: 16px; }
         }
+        @keyframes cardAppear {
+          from { opacity: 0; transform: scale(0.96); }
+          to   { opacity: 1; transform: scale(1); }
+        }
         .kamsi-input::placeholder { color: #aaaaaa; }
         .kamsi-input:focus { outline: none; }
         .kamsi-chip:hover { background: #eeeffd !important; color: #5b6af0 !important; }
@@ -289,8 +294,8 @@ export default function QueryPanel() {
               .kamsi-results::-webkit-scrollbar { width: 4px; }
               .kamsi-results::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 4px; }
             `}</style>
-            {results.map(r => (
-              <ResultCard key={r.id} r={r} />
+            {results.map((r, index) => (
+              <ResultCard key={r.id} r={r} index={index} />
             ))}
           </div>
         ) : (
